@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="LPU-inspired classroom resource request and management portal student mini project." />
+  <title>Campus Resource Hub | LPU-Inspired</title>
+  <style>
+
+:root{
+  --maroon:#6f1024;--maroon-2:#8b1730;--maroon-dark:#4b0b19;
+  --orange:#f28c28;--orange-soft:#fff2e5;--ink:#20212a;--muted:#747784;
+  --bg:#f5f6f8;--surface:#fff;--line:#e8e9ee;--green:#168653;
+  --red:#c63b45;--amber:#b87512;--blue:#315da8;--shadow:0 8px 28px rgba(31,25,35,.06);
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,"Segoe UI",Arial,sans-serif}
+body{background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:264px;background:linear-gradient(180deg,var(--maroon-dark),var(--maroon) 55%,#79152b);color:#fff;padding:24px 17px;display:flex;flex-direction:column;justify-content:space-between;position:fixed;inset:0 auto 0 0;z-index:100;box-shadow:8px 0 30px rgba(62,9,23,.12);transition:transform .25s}
+.brand{display:flex;align-items:center;gap:12px;padding:5px 8px 23px;border-bottom:1px solid rgba(255,255,255,.16)}
+.brand-badge{width:46px;height:46px;border-radius:13px;background:var(--orange);color:#45101a;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 14px #28071155}
+.brand h2{font-size:15px;letter-spacing:.2px;color:#fff}.brand p{font-size:11px;color:#f4cbd3;margin-top:3px}
+.nav{display:flex;flex-direction:column;gap:7px;margin-top:25px;flex:1}
+.nav-btn{background:transparent;border:0;color:#f3dce1;padding:12px 14px;border-radius:11px;text-align:left;font-size:13px;font-weight:600;transition:.2s;display:flex;align-items:center;gap:11px}
+.nav-btn:hover{background:#ffffff18;color:#fff;transform:translateX(2px)}
+.nav-btn.active{background:#fff;color:var(--maroon);box-shadow:0 5px 16px #30071135}
+.sidebar-foot{border-top:1px solid #ffffff24;padding-top:17px}
+.sidebar-note{font-size:11px;color:#e9bdc7;line-height:1.6;padding:0 8px 14px}
+.topbar{display:none;background:var(--maroon);color:#fff;padding:12px 16px;align-items:center;gap:12px;position:sticky;top:0;z-index:90;box-shadow:0 4px 14px #28071122}
+.menu-btn{background:none;border:0;color:#fff;font-size:23px}
+.main{margin-left:264px;padding:27px 32px 42px;width:calc(100% - 264px);max-width:1800px}
+.utilitybar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:25px;padding:0 0 17px;border-bottom:1px solid var(--line)}
+.crumb{font-size:12px;color:var(--muted)}.crumb strong{color:var(--maroon)}
+.user-chip{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);padding:7px 12px 7px 7px;border-radius:99px}
+.avatar{width:31px;height:31px;border-radius:50%;background:var(--orange-soft);color:var(--maroon);font-weight:800;display:grid;place-items:center}
+.user-chip strong{font-size:12px}.user-chip small{display:block;color:var(--muted);font-size:10px}
+.section{display:none}.section.active{display:block;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:23px}
+.header h1{font-size:27px;letter-spacing:-.7px;font-weight:800;color:#24212a}.header p{font-size:13px;color:var(--muted);margin-top:5px}
+.header h1:before{content:"";display:inline-block;width:5px;height:25px;border-radius:9px;background:var(--orange);margin-right:11px;vertical-align:-4px}
+.btn{padding:10px 16px;border:0;border-radius:10px;font-size:12px;font-weight:700;transition:.2s}
+.btn-primary{background:var(--maroon);color:#fff;box-shadow:0 5px 12px #6f102426}.btn-primary:hover{background:var(--maroon-2);transform:translateY(-1px)}
+.btn-secondary{background:#f0f0f3;color:#454650}.btn-secondary:hover{background:#e5e5ea}
+.btn-sm{padding:8px 11px;font-size:11px}
+.alert{padding:12px 16px;border-radius:11px;margin-bottom:18px;font-size:13px;font-weight:600}
+.alert-success{background:#e8f6ef;color:#126b43;border:1px solid #bde6d0}.alert-error{background:#fff0f0;color:#a62932;border:1px solid #f1c4c7}.hidden{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:21px}
+.stat-card{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:17px 18px;box-shadow:var(--shadow);border-top:3px solid var(--maroon)}
+.stat-card:after{content:"";position:absolute;width:76px;height:76px;border-radius:50%;right:-25px;bottom:-37px;background:#f8e9ed}
+.stat-card span{font-size:10px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.8px}
+.stat-card h2{font-size:30px;line-height:1.2;margin-top:8px;color:#28232a;position:relative;z-index:1}
+.c-pending{border-top-color:var(--orange)}.c-approved{border-top-color:var(--green)}.c-rejected{border-top-color:var(--red)}.c-completed{border-top-color:var(--blue)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:21px;margin-bottom:19px;box-shadow:var(--shadow)}
+.card h3{font-size:15px;font-weight:800;letter-spacing:-.2px;color:#28232a}
+.dash-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(250px,1fr);gap:18px}
+.card-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
+.eyebrow{font-size:10px;color:var(--maroon);font-weight:800;text-transform:uppercase;letter-spacing:1px}
+.bar-row{margin-bottom:17px}.bar-top{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:7px}.bar-bg{height:9px;background:#f0f0f3;border-radius:99px;overflow:hidden}.bar-fill{height:100%;border-radius:99px;transition:width .35s}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:14px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+label{font-size:11px;font-weight:800;color:#4a4650}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #dedfe5;border-radius:9px;font-size:13px;background:#fff;color:var(--ink);outline:none;transition:border .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--maroon-2);box-shadow:0 0 0 3px #8b173014}
+textarea{resize:vertical;min-height:72px}
+.form-title{font-size:12px;color:var(--maroon);font-weight:900;text-transform:uppercase;letter-spacing:.7px;margin:9px 0 15px;padding:0 0 9px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.form-title:before{content:"";width:7px;height:7px;background:var(--orange);border-radius:2px}
+.actions-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:5px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:650px}
+th,td{padding:12px 13px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:#faf5f6;color:var(--maroon);font-size:10px;text-transform:uppercase;letter-spacing:.6px;font-weight:900}
+tbody tr:hover{background:#fffaf7}tbody tr:last-child td{border-bottom:0}
+.badge{padding:4px 9px;border-radius:99px;font-size:10px;font-weight:800;display:inline-block}
+.b-Pending{background:#fff1dc;color:#9a5a08}.b-Approved{background:#e4f5ec;color:#147247}.b-Rejected{background:#fdebed;color:#b02c39}.b-Completed{background:#e8effc;color:#315da8}
+.mini-btn{padding:6px 9px;border:0;border-radius:7px;font-size:10px;font-weight:800;margin-right:3px}
+.btn-view{background:#eaf2fb;color:#285c93}.btn-edit{background:#fff1dc;color:#8a570b}.btn-del{background:#fdebed;color:#ad2935}
+.empty{text-align:center;padding:28px;color:var(--muted);font-size:13px}
+.modal-bg{position:fixed;inset:0;background:rgba(26,13,18,.58);display:flex;align-items:center;justify-content:center;padding:16px;z-index:200;backdrop-filter:blur(3px)}
+.modal{background:#fff;width:100%;max-width:560px;border-radius:16px;overflow:hidden;box-shadow:0 25px 80px #16050b55}
+.modal-head{background:var(--maroon);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
+.modal-body{padding:20px;max-height:70vh;overflow-y:auto}.detail-item{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);gap:12px;font-size:12px}.detail-item strong{color:#666;flex:0 0 42%}.detail-item span{text-align:right;overflow-wrap:anywhere}
+.modal-foot{padding:13px 20px;text-align:right;background:#faf8f8}
+.about-hero{background:linear-gradient(115deg,var(--maroon-dark),var(--maroon) 70%,#a52b40);color:#fff;border-radius:18px;padding:28px;margin-bottom:18px;position:relative;overflow:hidden}
+.about-hero:after{content:"LPU";position:absolute;right:20px;bottom:-35px;font-size:105px;font-weight:900;color:#ffffff0d;letter-spacing:-8px}
+.about-hero .eyebrow{color:#ffc17f}.about-hero h2{font-size:23px;margin:7px 0}.about-hero p{color:#f1dce1;max-width:650px;font-size:13px}
+.about-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.about-grid .card{margin:0}.about-grid h3{color:var(--maroon);margin-bottom:8px}.about-grid p{font-size:12px;color:var(--muted)}
+.footer-note{text-align:center;color:#92939c;font-size:10px;padding:18px 0 0}
+@media(max-width:1150px){.stats{grid-template-columns:repeat(3,1fr)}.main{padding:24px}}
+@media(max-width:900px){.dash-grid{grid-template-columns:1fr}.about-grid{grid-template-columns:1fr}}
+@media(max-width:768px){.topbar{display:flex}.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.main{margin-left:0;width:100%;padding:17px 13px 30px}.utilitybar{margin-bottom:19px}.header h1{font-size:23px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat-card{padding:14px}.stat-card h2{font-size:25px}.card{padding:16px}.user-chip{display:none}}
+@media(max-width:420px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.header .btn{width:100%}.form-grid{grid-template-columns:1fr}}
+
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <button class="menu-btn" onclick="toggleSidebar()">&#9776;</button>
+    <strong>Campus Resource Hub</strong>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-badge">CR</div>
+          <div>
+            <h2>Campus Resource Hub</h2>
+            <p>University Resource Services</p>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <button class="nav-btn active" data-sec="dashboard" onclick="showSection('dashboard')">▦ &nbsp; Dashboard</button>
+          <button class="nav-btn" data-sec="submit" onclick="openCreateForm()">＋ &nbsp; Submit Request</button>
+          <button class="nav-btn" data-sec="manage" onclick="showSection('manage')">▤ &nbsp; Manage Requests</button>
+          <button class="nav-btn" data-sec="about" onclick="showSection('about')">ⓘ &nbsp; About Project</button>
+        </nav>
+      </div>
+
+      <div class="sidebar-foot">
+        <div class="sidebar-note">CAMPUS OPERATIONS<br>Classroom support & resource coordination</div>
+        <button class="btn btn-secondary btn-sm" style="width:100%" onclick="loadDemoData()">＋ Load Sample Data</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="utilitybar">
+        <div class="crumb">Campus Services <span aria-hidden="true">/</span> <strong>Resource Management</strong></div>
+        <div class="user-chip"><div class="avatar">CR</div><div><strong>Campus Resource Desk</strong><small>Portal workspace</small></div></div>
+      </div>
+      <div id="alertBox" class="alert hidden"></div>
+
+      <!-- DASHBOARD -->
+      <section id="dashboard" class="section active">
+        <div class="header">
+          <div>
+            <h1>Dashboard Overview</h1>
+            <p>Monitor classroom resource requests, approvals and fulfilment at a glance.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openCreateForm()">+ New Request</button>
+        </div>
+
+        <div class="stats">
+          <div class="stat-card"><span>Total Requests</span><h2 id="sTotal">0</h2></div>
+          <div class="stat-card c-pending"><span>Pending</span><h2 id="sPending">0</h2></div>
+          <div class="stat-card c-approved"><span>Approved</span><h2 id="sApproved">0</h2></div>
+          <div class="stat-card c-rejected"><span>Rejected</span><h2 id="sRejected">0</h2></div>
+          <div class="stat-card c-completed"><span>Completed</span><h2 id="sCompleted">0</h2></div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="card">
+            <div class="card-heading"><div><div class="eyebrow">Activity</div><h3>Recent Requests</h3></div><span class="badge b-Pending">Latest 5</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Student</th>
+                    <th>Resource</th>
+                    <th>Required Date</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recentBody"></tbody>
+              </table>
+            </div>
+            <div id="recentEmpty" class="empty hidden">No requests yet. Click "+ New Request" or "Load Sample Data".</div>
+          </div>
+
+          <div class="card">
+            <div class="card-heading"><div><div class="eyebrow">Analytics</div><h3>Request Status</h3></div></div>
+            <div class="bar-row">
+              <div class="bar-top"><span>Pending</span><span id="pPct">0%</span></div>
+              <div class="bar-bg"><div class="bar-fill" id="pBar" style="width:0%; background:#f59e0b;"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-top"><span>Approved</span><span id="aPct">0%</span></div>
+              <div class="bar-bg"><div class="bar-fill" id="aBar" style="width:0%; background:#16a34a;"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-top"><span>Completed</span><span id="cPct">0%</span></div>
+              <div class="bar-bg"><div class="bar-fill" id="cBar" style="width:0%; background:#1d4ed8;"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-top"><span>Rejected</span><span id="rPct">0%</span></div>
+              <div class="bar-bg"><div class="bar-fill" id="rBar" style="width:0%; background:#dc2626;"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUBMIT / EDIT FORM -->
+      <section id="submit" class="section">
+        <div class="header">
+          <div>
+            <h1 id="formHeading">Submit Resource Request</h1>
+            <p>Share the details below to request equipment and classroom support.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <form id="reqForm" onsubmit="saveRequest(event)">
+            <input type="hidden" id="editId" />
+
+            <div class="form-title">Student Information</div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Student Name *</label>
+                <input type="text" id="studentName" placeholder="e.g., Aarav Sharma" />
+              </div>
+              <div class="field">
+                <label>Roll Number *</label>
+                <input type="text" id="rollNumber" placeholder="e.g., 26CSE012" />
+              </div>
+              <div class="field">
+                <label>Department *</label>
+                <input type="text" id="department" placeholder="e.g., CSE" />
+              </div>
+              <div class="field">
+                <label>Class / Section *</label>
+                <input type="text" id="classSection" placeholder="e.g., B.Tech 1st Year - A" />
+              </div>
+              <div class="field">
+                <label>Classroom Number *</label>
+                <input type="text" id="classroomNumber" placeholder="e.g., Room 201" />
+              </div>
+            </div>
+
+            <div class="form-title">Resource Details</div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Resource Category *</label>
+                <select id="category">
+                  <option value="">-- Select --</option>
+                  <option value="Projector">&#128253; Projector</option>
+                  <option value="Microphone">&#127908; Microphone</option>
+                  <option value="Speakers">&#128266; Speakers</option>
+                  <option value="Extension Board">&#128268; Extension Board</option>
+                  <option value="HDMI Cable">&#128279; HDMI Cable</option>
+                  <option value="Laptop">&#128187; Laptop</option>
+                  <option value="Whiteboard">&#128221; Whiteboard</option>
+                  <option value="Other">&#128230; Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Resource Name *</label>
+                <input type="text" id="resourceName" placeholder="e.g., Epson Projector" />
+              </div>
+              <div class="field">
+                <label>Quantity Required *</label>
+                <input type="number" id="quantity" min="1" value="1" />
+              </div>
+              <div class="field">
+                <label>Date Required *</label>
+                <input type="date" id="dateRequired" />
+              </div>
+              <div class="field">
+                <label>Time Required *</label>
+                <input type="time" id="timeRequired" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Purpose of Request *</label>
+              <textarea id="purpose" rows="2" placeholder="e.g., Lab presentation or class seminar"></textarea>
+            </div>
+
+            <div class="field">
+              <label>Additional Instructions</label>
+              <textarea id="instructions" rows="2" placeholder="Optional notes (e.g., extra power cord)"></textarea>
+            </div>
+
+            <div class="actions-row">
+              <button type="submit" class="btn btn-primary" id="submitBtn">Submit Request</button>
+              <button type="button" class="btn btn-secondary" onclick="clearForm()">Clear Form</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- MANAGE REQUESTS -->
+      <section id="manage" class="section">
+        <div class="header">
+          <div>
+            <h1>Manage Requests</h1>
+            <p>Search, review and manage all classroom resource requests from one workspace.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openCreateForm()">+ New Request</button>
+        </div>
+
+        <div class="card">
+          <div class="form-grid" style="margin-bottom:0;">
+            <div class="field" style="margin-bottom:0;">
+              <label>Search (Name or Request ID)</label>
+              <input type="text" id="searchBox" placeholder="Type name or REQ-..." oninput="renderTable()" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Category</label>
+              <select id="catFilter" onchange="renderTable()">
+                <option value="All">All Categories</option>
+                <option value="Projector">Projector</option>
+                <option value="Microphone">Microphone</option>
+                <option value="Speakers">Speakers</option>
+                <option value="Extension Board">Extension Board</option>
+                <option value="HDMI Cable">HDMI Cable</option>
+                <option value="Laptop">Laptop</option>
+                <option value="Whiteboard">Whiteboard</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Status</label>
+              <select id="statusFilter" onchange="renderTable()">
+                <option value="All">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Approved">Approved</option>
+                <option value="Rejected">Rejected</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Sort By Date</label>
+              <select id="sortSelect" onchange="renderTable()">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="reqAsc">Required Date (Earliest)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Request ID</th>
+                  <th>Student Name</th>
+                  <th>Resource</th>
+                  <th>Qty</th>
+                  <th>Request Date</th>
+                  <th>Required Date</th>
+                  <th>Status</th>
+                  <th>Change Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="allBody"></tbody>
+            </table>
+          </div>
+          <div id="allEmpty" class="empty hidden">No requests match the selected filters.</div>
+        </div>
+      </section>
+
+      <!-- ABOUT -->
+      <section id="about" class="section">
+        <div class="header">
+          <div>
+            <h1>About Project</h1>
+            <p>1st Year B.Tech Computer Science Engineering Project</p>
+          </div>
+        </div>
+
+        <div class="about-hero">
+          <div class="eyebrow">Campus services • Digital workflow</div>
+          <h2>Classroom Resource Request Portal</h2>
+          <p>A centralized student-facing interface for requesting classroom equipment, tracking request progress and keeping resource coordination organized.</p>
+        </div>
+        <div class="about-grid">
+          <div class="card">
+            <h3>Purpose</h3>
+            <p style="font-size:14px;">A simple portal to organize classroom equipment requests like projectors, microphones, extension boards, and speakers.</p>
+          </div>
+          <div class="card">
+            <h3>Problem Solved</h3>
+            <p style="font-size:14px;">Replaces informal verbal/paper requests with unique IDs, clear status labels, and saved records in browser LocalStorage.</p>
+          </div>
+          <div class="card">
+            <h3>Technology Stack</h3>
+            <p style="font-size:14px;">Built using HTML5, CSS3, and Vanilla JavaScript with LocalStorage—no backend server required.</p>
+          </div>
+        </div>
+        <div class="footer-note">LPU-inspired academic interface • Student mini project • Not an official university system</div>
+      </section>
+    </main>
+  </div>
+
+  <!-- DETAILS MODAL -->
+  <div id="modalBg" class="modal-bg hidden" onclick="closeModalOutside(event)">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Request Details</h3>
+        <button class="menu-btn" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot">
+        <button class="btn btn-primary btn-sm" onclick="closeModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KEY = "crp_requests_v1";
+    const ICONS = {
+      "Projector": "📽️",
+      "Microphone": "🎤",
+      "Speakers": "🔊",
+      "Extension Board": "🔌",
+      "HDMI Cable": "🔗",
+      "Laptop": "💻",
+      "Whiteboard": "📝",
+      "Other": "📦"
+    };
+
+    function loadSavedRequests() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY) || "[]");
+        return Array.isArray(saved) ? saved : [];
+      } catch (error) {
+        console.error("Saved request data could not be read:", error);
+        return [];
+      }
+    }
+
+    let requests = loadSavedRequests();
+
+    function saveData() {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(requests));
+        return true;
+      } catch (error) {
+        console.error("Saved request data could not be written:", error);
+        notify("Unable to save data in this browser. Check storage settings.", "error");
+        return false;
+      }
+    }
+
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    }
+
+    function genId() {
+      let id;
+      do {
+        id = "REQ-" + new Date().getFullYear() + "-" + Math.floor(1000 + Math.random() * 9000);
+      } while (requests.some(item => item.id === id));
+      return id;
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+      })[ch]);
+    }
+
+    function notify(msg, type = "success") {
+      const box = document.getElementById("alertBox");
+      box.textContent = msg;
+      box.className = "alert alert-" + type;
+      setTimeout(() => box.classList.add("hidden"), 3500);
+    }
+
+    function showSection(id) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.sec === id));
+      document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === id));
+      document.getElementById("sidebar").classList.remove("open");
+    }
+
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("open");
+    }
+
+    function openCreateForm() {
+      clearForm();
+      showSection("submit");
+    }
+
+    function clearForm() {
+      document.getElementById("reqForm").reset();
+      document.getElementById("editId").value = "";
+      document.getElementById("quantity").value = 1;
+      document.getElementById("formHeading").textContent = "Submit Resource Request";
+      document.getElementById("submitBtn").textContent = "Submit Request";
+    }
+
+    function saveRequest(e) {
+      e.preventDefault();
+
+      const editId = document.getElementById("editId").value;
+      const studentName = document.getElementById("studentName").value.trim();
+      const rollNumber = document.getElementById("rollNumber").value.trim();
+      const department = document.getElementById("department").value.trim();
+      const classSection = document.getElementById("classSection").value.trim();
+      const classroomNumber = document.getElementById("classroomNumber").value.trim();
+      const category = document.getElementById("category").value;
+      const resourceName = document.getElementById("resourceName").value.trim();
+      const quantity = parseInt(document.getElementById("quantity").value, 10);
+      const dateRequired = document.getElementById("dateRequired").value;
+      const timeRequired = document.getElementById("timeRequired").value;
+      const purpose = document.getElementById("purpose").value.trim();
+      const instructions = document.getElementById("instructions").value.trim();
+
+      if (!studentName || !rollNumber || !department || !classSection || !classroomNumber || !category || !resourceName || !dateRequired || !timeRequired || !purpose || !Number.isInteger(quantity) || quantity < 1) {
+        notify("Please fill all required (*) fields properly.", "error");
+        return;
+      }
+
+      if (dateRequired < todayStr()) {
+        notify("Required date cannot be in the past.", "error");
+        return;
+      }
+
+      if (editId) {
+        const idx = requests.findIndex(r => r.id === editId);
+        if (idx !== -1) {
+          requests[idx] = {
+            ...requests[idx],
+            studentName, rollNumber, department, classSection, classroomNumber,
+            category, resourceName, quantity, dateRequired, timeRequired, purpose, instructions
+          };
+          saveData();
+          refreshUI();
+          notify("Updated request " + editId, "success");
+          showSection("manage");
+        }
+      } else {
+        const item = {
+          id: genId(),
+          studentName, rollNumber, department, classSection, classroomNumber,
+          category, resourceName, quantity,
+          requestDate: todayStr(),
+          dateRequired, timeRequired, purpose, instructions,
+          status: "Pending"
+        };
+        requests.unshift(item);
+        saveData();
+        refreshUI();
+        notify("Submitted! Request ID: " + item.id, "success");
+        showSection("manage");
+      }
+    }
+
+    function editItem(id) {
+      const r = requests.find(x => x.id === id);
+      if (!r) return;
+
+      document.getElementById("editId").value = r.id;
+      document.getElementById("studentName").value = r.studentName;
+      document.getElementById("rollNumber").value = r.rollNumber;
+      document.getElementById("department").value = r.department;
+      document.getElementById("classSection").value = r.classSection;
+      document.getElementById("classroomNumber").value = r.classroomNumber;
+      document.getElementById("category").value = r.category;
+      document.getElementById("resourceName").value = r.resourceName;
+      document.getElementById("quantity").value = r.quantity;
+      document.getElementById("dateRequired").value = r.dateRequired;
+      document.getElementById("timeRequired").value = r.timeRequired;
+      document.getElementById("purpose").value = r.purpose;
+      document.getElementById("instructions").value = r.instructions || "";
+
+      document.getElementById("formHeading").textContent = "Edit Request (" + r.id + ")";
+      document.getElementById("submitBtn").textContent = "Update Request";
+      showSection("submit");
+    }
+
+    function changeStatus(id, newStatus) {
+      const r = requests.find(x => x.id === id);
+      if (!r) return;
+      r.status = newStatus;
+      saveData();
+      refreshUI();
+      notify(id + " status changed to " + newStatus, "success");
+    }
+
+    function deleteItem(id) {
+      if (!confirm("Delete request " + id + "?")) return;
+      requests = requests.filter(x => x.id !== id);
+      saveData();
+      refreshUI();
+      notify("Deleted " + id, "success");
+    }
+
+    function viewItem(id) {
+      const r = requests.find(x => x.id === id);
+      if (!r) return;
+
+      document.getElementById("modalBody").innerHTML = `
+        <div class="detail-item"><strong>Request ID</strong><span>${escapeHTML(r.id)}</span></div>
+        <div class="detail-item"><strong>Status</strong><span class="badge b-${escapeHTML(r.status)}">${escapeHTML(r.status)}</span></div>
+        <div class="detail-item"><strong>Student Name</strong><span>${escapeHTML(r.studentName)}</span></div>
+        <div class="detail-item"><strong>Roll Number</strong><span>${escapeHTML(r.rollNumber)}</span></div>
+        <div class="detail-item"><strong>Department</strong><span>${escapeHTML(r.department)}</span></div>
+        <div class="detail-item"><strong>Class / Section</strong><span>${escapeHTML(r.classSection)}</span></div>
+        <div class="detail-item"><strong>Classroom</strong><span>${escapeHTML(r.classroomNumber)}</span></div>
+        <div class="detail-item"><strong>Category</strong><span>${escapeHTML(r.category)}</span></div>
+        <div class="detail-item"><strong>Resource</strong><span>${escapeHTML(r.resourceName)}</span></div>
+        <div class="detail-item"><strong>Quantity</strong><span>${escapeHTML(r.quantity)}</span></div>
+        <div class="detail-item"><strong>Request Date</strong><span>${escapeHTML(r.requestDate)}</span></div>
+        <div class="detail-item"><strong>Required Date & Time</strong><span>${escapeHTML(r.dateRequired)} ${escapeHTML(r.timeRequired)}</span></div>
+        <div class="detail-item"><strong>Purpose</strong><span>${escapeHTML(r.purpose)}</span></div>
+        <div class="detail-item"><strong>Instructions</strong><span>${escapeHTML(r.instructions || "None")}</span></div>
+      `;
+      document.getElementById("modalBg").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBg").classList.add("hidden");
+    }
+
+    function closeModalOutside(e) {
+      if (e.target.id === "modalBg") closeModal();
+    }
+
+    function updateDashboard() {
+      const total = requests.length;
+      const pending = requests.filter(r => r.status === "Pending").length;
+      const approved = requests.filter(r => r.status === "Approved").length;
+      const rejected = requests.filter(r => r.status === "Rejected").length;
+      const completed = requests.filter(r => r.status === "Completed").length;
+
+      document.getElementById("sTotal").textContent = total;
+      document.getElementById("sPending").textContent = pending;
+      document.getElementById("sApproved").textContent = approved;
+      document.getElementById("sRejected").textContent = rejected;
+      document.getElementById("sCompleted").textContent = completed;
+
+      const pct = n => total === 0 ? 0 : Math.round((n / total) * 100);
+      const p = pct(pending), a = pct(approved), c = pct(completed), rej = pct(rejected);
+
+      document.getElementById("pPct").textContent = p + "%";
+      document.getElementById("pBar").style.width = p + "%";
+      document.getElementById("aPct").textContent = a + "%";
+      document.getElementById("aBar").style.width = a + "%";
+      document.getElementById("cPct").textContent = c + "%";
+      document.getElementById("cBar").style.width = c + "%";
+      document.getElementById("rPct").textContent = rej + "%";
+      document.getElementById("rBar").style.width = rej + "%";
+
+      const recentBody = document.getElementById("recentBody");
+      const recentEmpty = document.getElementById("recentEmpty");
+      recentBody.innerHTML = "";
+      const top5 = requests.slice(0, 5);
+
+      if (top5.length === 0) {
+        recentEmpty.classList.remove("hidden");
+      } else {
+        recentEmpty.classList.add("hidden");
+        top5.forEach(r => {
+          recentBody.innerHTML += `
+            <tr>
+              <td><strong>${escapeHTML(r.id)}</strong></td>
+              <td>${escapeHTML(r.studentName)}</td>
+              <td>${ICONS[r.category] || "📦"} ${escapeHTML(r.resourceName)}</td>
+              <td>${escapeHTML(r.dateRequired)}</td>
+              <td><span class="badge b-${escapeHTML(r.status)}">${escapeHTML(r.status)}</span></td>
+            </tr>
+          `;
+        });
+      }
+    }
+
+    function renderTable() {
+      const q = document.getElementById("searchBox").value.toLowerCase().trim();
+      const cat = document.getElementById("catFilter").value;
+      const st = document.getElementById("statusFilter").value;
+      const sort = document.getElementById("sortSelect").value;
+
+      let list = requests.filter(r =>
+        (r.studentName.toLowerCase().includes(q) || r.id.toLowerCase().includes(q)) &&
+        (cat === "All" || r.category === cat) &&
+        (st === "All" || r.status === st)
+      );
+
+      if (sort === "oldest") list = [...list].reverse();
+      if (sort === "reqAsc") list = [...list].sort((a, b) => a.dateRequired.localeCompare(b.dateRequired));
+
+      const body = document.getElementById("allBody");
+      const empty = document.getElementById("allEmpty");
+      body.innerHTML = "";
+
+      if (list.length === 0) {
+        empty.classList.remove("hidden");
+        return;
+      }
+
+      empty.classList.add("hidden");
+      list.forEach(r => {
+        body.innerHTML += `
+          <tr>
+            <td><strong>${escapeHTML(r.id)}</strong></td>
+            <td>${escapeHTML(r.studentName)}<br><small style="color:#6b7280">${escapeHTML(r.rollNumber)}</small></td>
+            <td>${ICONS[r.category] || "📦"} ${escapeHTML(r.resourceName)}</td>
+            <td>${escapeHTML(r.quantity)}</td>
+            <td>${escapeHTML(r.requestDate)}</td>
+            <td>${escapeHTML(r.dateRequired)}</td>
+            <td><span class="badge b-${escapeHTML(r.status)}">${escapeHTML(r.status)}</span></td>
+            <td>
+              <select onchange="changeStatus('${escapeHTML(r.id)}', this.value)">
+                <option value="Pending" ${r.status === "Pending" ? "selected" : ""}>Pending</option>
+                <option value="Approved" ${r.status === "Approved" ? "selected" : ""}>Approved</option>
+                <option value="Rejected" ${r.status === "Rejected" ? "selected" : ""}>Rejected</option>
+                <option value="Completed" ${r.status === "Completed" ? "selected" : ""}>Completed</option>
+              </select>
+            </td>
+            <td style="white-space:nowrap;">
+              <button class="mini-btn btn-view" onclick="viewItem('${escapeHTML(r.id)}')">View</button>
+              <button class="mini-btn btn-edit" onclick="editItem('${escapeHTML(r.id)}')">Edit</button>
+              <button class="mini-btn btn-del" onclick="deleteItem('${escapeHTML(r.id)}')">Delete</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function loadDemoData() {
+      const samples = [
+        {
+          id: "REQ-2026-1001", studentName: "Rohan Verma", rollNumber: "26CSE014",
+          department: "CSE", classSection: "B.Tech 1st Year - A", classroomNumber: "Room 204",
+          category: "Projector", resourceName: "Epson Projector", quantity: 1,
+          requestDate: todayStr(), dateRequired: "2026-12-02", timeRequired: "10:30",
+          purpose: "Seminar presentation", instructions: "Need remote", status: "Approved"
+        },
+        {
+          id: "REQ-2026-1002", studentName: "Ananya Iyer", rollNumber: "26CSE042",
+          department: "CSE", classSection: "B.Tech 1st Year - B", classroomNumber: "Seminar Hall",
+          category: "Microphone", resourceName: "Collar Mic", quantity: 2,
+          requestDate: todayStr(), dateRequired: "2026-12-03", timeRequired: "14:00",
+          purpose: "Tech event", instructions: "", status: "Pending"
+        }
+      ];
+      const existing = new Set(requests.map(r => r.id));
+      const added = samples.filter(s => !existing.has(s.id));
+      if (added.length === 0) {
+        notify("Sample data already loaded.", "error");
+        return;
+      }
+      requests = [...added, ...requests];
+      saveData();
+      refreshUI();
+      notify("Sample data loaded!", "success");
+    }
+
+    function refreshUI() {
+      updateDashboard();
+      renderTable();
+    }
+
+    document.getElementById("dateRequired").min = todayStr();
+    refreshUI();
+  </script>
+</body>
+</html>
